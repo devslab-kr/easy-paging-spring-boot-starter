@@ -1,5 +1,6 @@
 package kr.devslab.easypaging.it;
 
+import org.assertj.core.api.InstanceOfAssertFactories;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
@@ -46,6 +47,18 @@ class PageResponseFactoryIntegrationTest {
         assertThat(data).hasSize(5);
         assertThat(data).extracting(TestUser::getName)
                 .containsExactly("alice", "bob", "charlie", "dave", "eve");
+    }
+
+    @Test
+    void factorySeesThePageThatWasQueried() {
+        // size 5000 is limited to 50; page 9 is out of range and corrected to the last page.
+        assertThat(service.listAsObject(PageRequest.of(0, 5000)))
+                .asInstanceOf(InstanceOfAssertFactories.MAP)
+                .containsEntry("size", 50);
+        assertThat(service.listAsObject(PageRequest.of(9, 5)))
+                .asInstanceOf(InstanceOfAssertFactories.MAP)
+                .containsEntry("page", 2)
+                .containsEntry("size", 5);
     }
 
     @TestConfiguration

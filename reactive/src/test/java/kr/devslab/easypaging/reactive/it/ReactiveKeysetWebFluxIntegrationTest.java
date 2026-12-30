@@ -135,4 +135,22 @@ class ReactiveKeysetWebFluxIntegrationTest {
         // — we navigated from the second page back to the first.
         assertThat(backJson.get("content").get(0).get("id").asLong()).isEqualTo(10L);
     }
+
+    @Test
+    void backwardWithoutCursorIsForward() {
+        client.get()
+                .uri("/test/events/direction?direction=BACKWARD")
+                .exchange()
+                .expectBody(String.class).isEqualTo("FORWARD");
+    }
+
+    @Test
+    void unknownDirectionIsIgnored() {
+        client.get()
+                .uri("/test/events/keyset?direction=ASC")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.content[0].id").isEqualTo(10);
+    }
 }

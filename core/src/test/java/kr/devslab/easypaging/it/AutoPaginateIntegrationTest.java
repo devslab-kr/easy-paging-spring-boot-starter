@@ -62,7 +62,9 @@ class AutoPaginateIntegrationTest {
         PageResponse<TestUser> response = service.listWithoutCount(PageRequest.of(0, 5));
 
         assertThat(response.content()).hasSize(5);
-        assertThat(response.totalElements()).isLessThanOrEqualTo(0);
+        assertThat(response.totalElements()).isEqualTo(PageResponse.UNKNOWN_TOTAL);
+        assertThat(response.totalPages()).isEqualTo(-1);
+        assertThat(response.last()).isFalse();
     }
 
     @Test

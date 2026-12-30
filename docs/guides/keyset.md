@@ -101,7 +101,7 @@ The client passes `nextCursor` back as `?cursor=…` to load older items, or `pr
 | Attribute      | Default | Meaning                                                                  |
 |----------------|---------|--------------------------------------------------------------------------|
 | `keys`         | (required) | The cursor key columns, in order. Typically a timestamp + ID tiebreaker. |
-| `direction`    | `"DESC"`   | Default direction for the keys. Client can override via `?direction=ASC`. |
+| `direction`    | `"DESC"`   | Documents the sort order of the keys. The starter does not read it; the `ORDER BY` in your mapper decides. Clients cannot change it. |
 | `defaultSize`  | `20`     | Page size when caller omits `?size=`.                                    |
 | `maxSize`      | `100`    | Upper bound on caller-supplied page size.                                |
 
@@ -185,7 +185,7 @@ For a first-page FORWARD request, `hasPrev` is `false` because nothing is newer 
 ### Edge cases
 
 - **Empty cursor + `?direction=BACKWARD`** is treated the same as `direction=FORWARD` — there's no anchor row, so the scan starts at the natural beginning. To start from the oldest end of the stream, the client should pass an explicit cursor pointing past the dataset (or just let the natural DESC order surface the newest items first).
-- **The explicit `?direction=` query parameter still overrides the cursor's encoded direction.** This is intentional — it lets a client re-purpose a cursor without re-encoding server-side (e.g. for testing or for "go back to where this cursor was, then walk the other way" flows).
+- **The explicit `?direction=` query parameter still overrides the cursor's encoded direction.** This is intentional — it lets a client re-purpose a cursor without re-encoding server-side (e.g. for testing or for "go back to where this cursor was, then walk the other way" flows). It takes `FORWARD` or `BACKWARD`; any other value, such as `ASC`, is ignored.
 
 ## Composite keys explained
 

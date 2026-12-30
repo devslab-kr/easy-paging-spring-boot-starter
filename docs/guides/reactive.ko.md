@@ -52,6 +52,8 @@ class ReportService {
 
 매퍼와 XML은 offset 섹션과 동일 — `ReactivePagingSupport`는 호출 디스패치 방식만 바꿀 뿐, 쿼리 자체는 그대로.
 
+잘못된 `?sort=`는 `@AutoPaginate` 경로와 같이 HTTP 400으로 끝납니다.
+
 ### 커스텀 스케줄러
 
 블로킹 작업은 기본 `Schedulers.boundedElastic()`. DB 전용 스케줄러를 쓰고 싶다면 전달:
@@ -112,6 +114,8 @@ class UserController {
 
 `Pageable`의 sort가 그대로 적용 — `PageRequest.of(0, 20, Sort.by("createdAt").descending())`로 정렬 제어. 같은 `Criteria`가 count 쿼리에도 적용되므로 `totalElements`가 사용자가 실제로 스크롤할 수 있는 행 수와 일치.
 
+스타터는 `Pageable` 파라미터를 `easy-paging.default-page-size`, `max-page-size`, `one-indexed-pages` 설정에 맞춰 만듭니다. 코드에서 직접 만든 `PageRequest`는 받은 그대로 사용합니다.
+
 ### Keyset (커서) 페이지네이션
 
 `R2dbcKeysetSupport.paginate(...)`는 MyBatis 쪽 `KeysetPage.build`의 R2DBC 버전. 키 컬럼 메타데이터 + `KeysetRequest`를 넘기면 사전순(lexicographic) `WHERE`, 적절한 `ORDER BY`(역방향 스캔이면 뒤집힌), `size + 1` 쿼리, 그리고 `KeysetPage` 조립까지 헬퍼가 처리합니다.
@@ -159,11 +163,13 @@ class EventController {
 
 ### 내장 타입 지원
 
-`R2dbcKeysetSupport`가 자동으로 강제 변환하는 타입: `String`, primitive wrapper들 (`Long`, `Integer`, `Double` 등), `Instant`, `LocalDateTime`, `OffsetDateTime`, `LocalDate`, `UUID`. 그 외 타입은 헬퍼를 우회해서 `Criteria`를 직접 작성.
+`R2dbcKeysetSupport`가 자동으로 강제 변환하는 타입: `String`, primitive wrapper들 (`Long`, `Integer`, `Double` 등), `Instant`, `LocalDateTime`, `OffsetDateTime`, `LocalDate`, `UUID`. 그 외 타입은 헬퍼를 우회해서 `Criteria`를 직접 작성. 키 컬럼은 `NOT NULL`이어야 함.
+
+키 컬럼과 맞지 않는 커서(예: 정렬 키를 바꾸기 전에 발급된 토큰)는 경고 로그를 남기고 첫 페이지를 반환.
 
 ### WebFlux 인자 리졸버
 
-`KeysetRequest` 파라미터는 WebFlux 컨트롤러에서 자동 해결 — servlet 측과 동일한 쿼리 파라미터(`?cursor=...&size=...&direction=...`). 별도 설정 없이 스타터의 auto-config가 WebFlux 클래스패스 발견 시 `ReactiveKeysetRequestArgumentResolver`를 등록.
+`KeysetRequest` 파라미터는 WebFlux 컨트롤러에서 자동 해결 — servlet 측과 동일한 쿼리 파라미터(`?cursor=...&size=...&direction=...`). 별도 설정 없이 스타터의 auto-config가 WebFlux 애플리케이션에 `ReactiveKeysetRequestArgumentResolver`를 등록. 이 아티팩트를 R2DBC 용도로만 쓰는 Spring MVC 애플리케이션에는 등록되지 않음.
 
 ### 커서 서명 (프로덕션)
 

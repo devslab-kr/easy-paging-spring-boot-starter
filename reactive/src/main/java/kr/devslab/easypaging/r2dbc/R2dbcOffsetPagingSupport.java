@@ -2,6 +2,7 @@ package kr.devslab.easypaging.r2dbc;
 
 import java.util.Objects;
 import kr.devslab.easypaging.core.PageResponse;
+import kr.devslab.easypaging.reactive.ReactivePagingSupport;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
 import org.springframework.data.relational.core.query.Criteria;
@@ -31,6 +32,10 @@ import reactor.core.publisher.Mono;
  * <p>For an unfiltered query pass {@link Criteria#empty()}. The
  * {@code Pageable}'s sort is honoured — pass {@code PageRequest.of(0, 20,
  * Sort.by("createdAt").descending())} to control ordering.
+ *
+ * <p>The {@code Pageable} is used as given. One that the starter resolved from a
+ * WebFlux request is already limited to {@code easy-paging.max-page-size}; check
+ * the size yourself if you build it another way.
  */
 public final class R2dbcOffsetPagingSupport {
 
@@ -65,6 +70,10 @@ public final class R2dbcOffsetPagingSupport {
                 .collectList();
         Mono<Long> total = template.count(countQuery, entityClass);
 
-        return Mono.zip(rows, total, (list, count) -> PageResponse.of(list, pageable, count));
+        return Mono.zip(rows, total, (list, count) -> PageResponse.of(list, pageable, count))
+                .transformDeferredContextual((response, context) ->
+                        context.getOrDefault(ReactivePagingSupport.ONE_INDEXED_PAGES_CONTEXT_KEY, false)
+                                ? response.map(PageResponse::withOneIndexedPages)
+                                : response);
     }
 }

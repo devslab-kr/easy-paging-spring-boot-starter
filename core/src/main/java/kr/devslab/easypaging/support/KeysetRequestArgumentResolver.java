@@ -26,7 +26,9 @@ import org.springframework.web.method.support.ModelAndViewContainer;
  *       {@code nextCursor}; empty/missing means "first page"</li>
  *   <li>{@code size} — page size; clamped to annotation's {@code maxSize}
  *       (and globally to {@code easy-paging.max-page-size})</li>
- *   <li>{@code direction} — {@code FORWARD} (default) or {@code BACKWARD}</li>
+ *   <li>{@code direction} — {@code FORWARD} or {@code BACKWARD}; missing or unknown
+ *       values keep the direction stored in the cursor, and without a cursor
+ *       the scan is always {@code FORWARD}</li>
  * </ul>
  */
 public class KeysetRequestArgumentResolver implements HandlerMethodArgumentResolver {
@@ -62,9 +64,12 @@ public class KeysetRequestArgumentResolver implements HandlerMethodArgumentResol
         String directionParam = webRequest.getParameter("direction");
 
         Cursor cursor = codec.decodeOrEmpty(cursorParam);
-        if (directionParam != null && !directionParam.isBlank()) {
-            cursor = Cursor.of(cursor.keys(), Cursor.Direction.parse(directionParam));
-        }
+        // Without a cursor there is no row to scan back from, so a first page is always
+        // FORWARD. Unknown values are ignored, like an invalid cursor or size.
+        cursor = cursor.isEmpty()
+                ? Cursor.empty()
+                : Cursor.of(cursor.keys(),
+                        Cursor.Direction.parseOrDefault(directionParam, cursor.direction()));
 
         int size;
         if (sizeParam == null || sizeParam.isBlank()) {

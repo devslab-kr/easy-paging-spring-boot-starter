@@ -43,7 +43,8 @@ public record PageResponse<T>(
             @SuppressWarnings("unchecked")
             Page<T> typed = (Page<T>) page;
             long total = typed.getTotal();
-            int totalPages = typed.getPages();
+            // PageHelper reports 1 page when the count query was skipped (total -1).
+            int totalPages = total < 0 ? -1 : typed.getPages();
             int pageNum = Math.max(0, typed.getPageNum() - 1);
             int pageSize = typed.getPageSize();
             boolean first = pageNum == 0;

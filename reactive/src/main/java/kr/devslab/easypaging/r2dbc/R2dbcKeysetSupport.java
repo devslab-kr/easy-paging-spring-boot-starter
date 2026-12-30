@@ -1,19 +1,24 @@
 package kr.devslab.easypaging.r2dbc;
 
+import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import kr.devslab.easypaging.core.Cursor;
 import kr.devslab.easypaging.core.CursorCodec;
 import kr.devslab.easypaging.core.KeysetPage;
 import kr.devslab.easypaging.core.KeysetRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
 import org.springframework.data.relational.core.query.Criteria;
@@ -35,6 +40,10 @@ import reactor.core.publisher.Mono;
  *   <li>Fetch {@code size + 1} rows; {@link KeysetPage#build} trims, reverses
  *       on {@code BACKWARD}, and encodes the next/prev cursors.</li>
  * </ol>
+ *
+ * <p>A cursor without a value for one of the keys, or with a value that does not
+ * convert to the key's type (typically a token from before the sort keys
+ * changed), is treated like any other invalid cursor: the first page is returned.
  *
  * <p>Example:
  *
@@ -58,6 +67,14 @@ import reactor.core.publisher.Mono;
  * }</pre>
  */
 public final class R2dbcKeysetSupport {
+
+    private static final Logger log = LoggerFactory.getLogger(R2dbcKeysetSupport.class);
+
+    private static final Set<Class<?>> SUPPORTED_TYPES = Set.of(
+            String.class,
+            Long.class, long.class, Integer.class, int.class, Short.class, short.class,
+            Double.class, double.class, Float.class, float.class, Boolean.class, boolean.class,
+            Instant.class, LocalDateTime.class, OffsetDateTime.class, LocalDate.class, UUID.class);
 
     private R2dbcKeysetSupport() {}
 
@@ -110,8 +127,15 @@ public final class R2dbcKeysetSupport {
             throw new IllegalArgumentException("at least one key column is required");
         }
 
-        Cursor.Direction scanDirection = request.direction();
-        Criteria filter = combineWithKeysetCursor(baseFilter, keys, request, scanDirection);
+        Map<String, Object> cursorValues = cursorValues(keys, request);
+        // Without a boundary row there is nothing to scan back from, so a first
+        // page always runs forward, whatever ?direction= says.
+        KeysetRequest effective = cursorValues.isEmpty()
+                ? new KeysetRequest(Cursor.empty(), request.size())
+                : request;
+
+        Cursor.Direction scanDirection = effective.direction();
+        Criteria filter = combineWithKeysetCursor(baseFilter, keys, cursorValues, scanDirection);
         Sort sort = sortForDirection(keys, scanDirection);
 
         // Fetch one extra row so KeysetPage.build can detect "more rows exist".
@@ -121,7 +145,37 @@ public final class R2dbcKeysetSupport {
                 .matching(query)
                 .all()
                 .collectList()
-                .map(rows -> KeysetPage.build(rows, request, keyExtractor, codec));
+                .map(rows -> KeysetPage.build(rows, effective, keyExtractor, codec));
+    }
+
+    /**
+     * Converts the cursor values to the key column types, by cursor key. Empty
+     * when the request has no cursor or the cursor does not fit the key columns.
+     */
+    private static Map<String, Object> cursorValues(List<KeyColumn> keys, KeysetRequest request) {
+        if (request.isFirstPage()) {
+            return Map.of();
+        }
+        Map<String, Object> values = new HashMap<>();
+        for (KeyColumn key : keys) {
+            String name = key.cursorKey();
+            Object raw = request.key(name);
+            if (raw == null && request.keys().containsKey(name)) {
+                // Written by the key extractor for a row with a NULL key. Going back to
+                // the first page here would send the client round in circles.
+                throw new IllegalArgumentException("Cursor key '" + name
+                        + "' is null; keyset pagination needs NOT NULL key columns");
+            }
+            Object value = raw == null ? null : coerce(raw, key.javaType());
+            if (value == null) {
+                log.warn("Cursor has no usable {} value for key '{}'; returning the first page. "
+                        + "If this repeats, check that the key extractor returns every cursorKey.",
+                        key.javaType().getSimpleName(), name);
+                return Map.of();
+            }
+            values.put(name, value);
+        }
+        return values;
     }
 
     /**
@@ -131,12 +185,12 @@ public final class R2dbcKeysetSupport {
      */
     private static Criteria combineWithKeysetCursor(Criteria baseFilter,
                                                      List<KeyColumn> keys,
-                                                     KeysetRequest request,
+                                                     Map<String, Object> cursorValues,
                                                      Cursor.Direction scanDirection) {
-        if (request.isFirstPage()) {
+        if (cursorValues.isEmpty()) {
             return baseFilter;
         }
-        Criteria keyset = lexicographicCriteria(keys, request.keys(), scanDirection);
+        Criteria keyset = lexicographicCriteria(keys, cursorValues, scanDirection);
         return baseFilter.isEmpty() ? keyset : baseFilter.and(keyset);
     }
 
@@ -161,14 +215,14 @@ public final class R2dbcKeysetSupport {
             Criteria clause = null;
             for (int i = 0; i < boundary; i++) {
                 KeyColumn k = keys.get(i);
-                Object v = coerce(cursorValues.get(k.cursorKey()), k.javaType());
+                Object v = cursorValues.get(k.cursorKey());
                 Criteria eq = Criteria.where(k.column()).is(v);
                 clause = (clause == null) ? eq : clause.and(eq);
             }
 
             // Boundary column: k(boundary) < or > v(boundary).
             KeyColumn boundaryKey = keys.get(boundary);
-            Object boundaryValue = coerce(cursorValues.get(boundaryKey.cursorKey()), boundaryKey.javaType());
+            Object boundaryValue = cursorValues.get(boundaryKey.cursorKey());
             Criteria comparison = strictComparison(boundaryKey, boundaryValue, scanDirection);
             clause = (clause == null) ? comparison : clause.and(comparison);
 
@@ -183,12 +237,11 @@ public final class R2dbcKeysetSupport {
      * needs the right Java type to map to the column's SQL type — feeding
      * a String into a {@code TIMESTAMP WITH TIME ZONE} column fails with
      * "Data conversion error". This coercer handles the common cases.
+     *
+     * @return the converted value, or {@code null} if the value does not parse
+     * @throws IllegalArgumentException if {@code targetType} is not supported
      */
-    @SuppressWarnings("unchecked")
     private static Object coerce(Object value, Class<?> targetType) {
-        if (value == null) {
-            return null;
-        }
         if (targetType.isInstance(value)) {
             return value;
         }
@@ -199,24 +252,39 @@ public final class R2dbcKeysetSupport {
             if (targetType == Double.class || targetType == double.class) return n.doubleValue();
             if (targetType == Float.class || targetType == float.class) return n.floatValue();
             if (targetType == Short.class || targetType == short.class) return n.shortValue();
+            // Epoch millis, as in KeysetRequest.keyAsInstant.
+            if (targetType == Instant.class && (n instanceof Long || n instanceof Integer)) {
+                return Instant.ofEpochMilli(n.longValue());
+            }
         }
-        String s = value.toString();
+        if (!SUPPORTED_TYPES.contains(targetType)) {
+            throw new IllegalArgumentException(
+                    "Cannot coerce cursor value '" + value + "' to " + targetType.getName() +
+                    "; supported types are String, primitive wrappers, Instant, LocalDateTime, " +
+                    "OffsetDateTime, LocalDate, UUID. For other types, build the keyset Criteria " +
+                    "manually instead of using R2dbcKeysetSupport.paginate(...).");
+        }
+        try {
+            return parse(value.toString(), targetType);
+        } catch (IllegalArgumentException | DateTimeException notParseable) {
+            return null;
+        }
+    }
+
+    private static Object parse(String s, Class<?> targetType) {
         if (targetType == String.class) return s;
         if (targetType == Long.class || targetType == long.class) return Long.parseLong(s);
         if (targetType == Integer.class || targetType == int.class) return Integer.parseInt(s);
         if (targetType == Double.class || targetType == double.class) return Double.parseDouble(s);
         if (targetType == Float.class || targetType == float.class) return Float.parseFloat(s);
+        if (targetType == Short.class || targetType == short.class) return Short.parseShort(s);
         if (targetType == Boolean.class || targetType == boolean.class) return Boolean.parseBoolean(s);
         if (targetType == Instant.class) return Instant.parse(s);
         if (targetType == LocalDateTime.class) return LocalDateTime.parse(s);
         if (targetType == OffsetDateTime.class) return OffsetDateTime.parse(s);
         if (targetType == LocalDate.class) return LocalDate.parse(s);
         if (targetType == UUID.class) return UUID.fromString(s);
-        throw new IllegalArgumentException(
-                "Cannot coerce cursor value '" + s + "' to " + targetType.getName() +
-                "; supported types are String, primitive wrappers, Instant, LocalDateTime, " +
-                "OffsetDateTime, LocalDate, UUID. For other types, build the keyset Criteria " +
-                "manually instead of using R2dbcKeysetSupport.paginate(...).");
+        throw new IllegalStateException("Missing parser for " + targetType);
     }
 
     /**

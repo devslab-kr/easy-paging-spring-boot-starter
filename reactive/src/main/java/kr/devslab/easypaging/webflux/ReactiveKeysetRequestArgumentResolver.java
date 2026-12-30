@@ -56,9 +56,12 @@ public class ReactiveKeysetRequestArgumentResolver implements HandlerMethodArgum
         String directionParam = exchange.getRequest().getQueryParams().getFirst("direction");
 
         Cursor cursor = codec.decodeOrEmpty(cursorParam);
-        if (directionParam != null && !directionParam.isBlank()) {
-            cursor = Cursor.of(cursor.keys(), Cursor.Direction.parse(directionParam));
-        }
+        // Without a cursor there is no row to scan back from, so a first page is always
+        // FORWARD. Unknown values are ignored, like an invalid cursor or size.
+        cursor = cursor.isEmpty()
+                ? Cursor.empty()
+                : Cursor.of(cursor.keys(),
+                        Cursor.Direction.parseOrDefault(directionParam, cursor.direction()));
 
         int size;
         if (sizeParam == null || sizeParam.isBlank()) {
