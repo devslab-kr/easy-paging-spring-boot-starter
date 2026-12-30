@@ -32,7 +32,11 @@ public interface PageResponseFactory {
 
     /**
      * @param content        the page slice (already trimmed by PageHelper)
-     * @param pageable       the resolved request pageable
+     * @param pageable       the page that was queried: size after the {@code maxSize} and
+     *                       {@code easy-paging.max-page-size} limits, page number after
+     *                       out-of-range correction. The page number is always 0-based,
+     *                       also with {@code easy-paging.one-indexed-pages=true}; add 1
+     *                       in the factory if your envelope is 1-based
      * @param totalElements  total matching rows, or {@code -1} if count was skipped
      * @param totalPages     total page count, or {@code -1} if count was skipped
      * @return the object the controller should ultimately return

@@ -1,5 +1,6 @@
 package kr.devslab.easypaging.it;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -181,5 +182,28 @@ class KeysetWebMvcIntegrationTest {
             org.assertj.core.api.Assertions.assertThat(row.get("id").asLong())
                     .isGreaterThan(page1LastId);
         }
+    }
+
+    @Test
+    void backwardWithoutCursorIsTheFirstPage() throws Exception {
+        String firstPage = mockMvc.perform(get("/test/users/keyset"))
+                .andReturn().getResponse().getContentAsString();
+
+        mockMvc.perform(get("/test/users/keyset").param("direction", "BACKWARD"))
+                .andExpect(content().json(firstPage));
+        mockMvc.perform(get("/test/users/keyset").param("cursor", "broken").param("direction", "BACKWARD"))
+                .andExpect(content().json(firstPage));
+    }
+
+    @Test
+    void unknownDirectionIsIgnored() throws Exception {
+        String next = objectMapper.readTree(mockMvc.perform(get("/test/users/keyset"))
+                .andReturn().getResponse().getContentAsString()).get("nextCursor").asText();
+        String expected = mockMvc.perform(get("/test/users/keyset").param("cursor", next))
+                .andReturn().getResponse().getContentAsString();
+
+        mockMvc.perform(get("/test/users/keyset").param("cursor", next).param("direction", "ASC"))
+                .andExpect(status().isOk())
+                .andExpect(content().json(expected));
     }
 }

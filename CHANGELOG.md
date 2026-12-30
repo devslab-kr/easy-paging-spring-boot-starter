@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `ReactivePagingSupport`: an invalid `?sort=` left the PageHelper page on the pooled thread, so the next unrelated MyBatis query there was paginated by mistake. The sort is now checked first, and the client gets HTTP 400 instead of 500.
+- `easy-paging.default-page-size` now applies to `Pageable` parameters. Before, a request without `?size=` always got 20. A default set through `spring.data.web.pageable.default-page-size` or your own customizer still wins.
+- WebFlux: the starter now registers a resolver for `Pageable` and `Sort` parameters that follows `easy-paging.default-page-size`, `max-page-size` and `one-indexed-pages`. Before, an app had to register its own, and these settings had no effect on it. A resolver from your own `WebFluxConfigurer` still wins. With `one-indexed-pages`, `R2dbcOffsetPagingSupport` and `ReactivePagingSupport` also return 1-based page numbers.
+- `PageResponseFactory` now receives the size and page number that were queried, not the values the client asked for. The page number stays 0-based.
+- Keyset endpoints ignore an unknown `?direction=` value instead of returning 500. The docs no longer say that `?direction=ASC` changes the sort order.
+- `?direction=BACKWARD` without a cursor, or with an invalid one, now reaches the mapper as `FORWARD`, as documented. It used to select the backward query with empty keys.
+- `R2dbcKeysetSupport` returns the first page for a cursor that lacks a key or has a value of the wrong type, instead of failing. It accepts epoch milliseconds for `Instant` keys.
+- The reactive auto-configuration only runs in WebFlux applications. An app without spring-webflux, or without a `CursorCodec` bean, failed to start.
+- `totalPages` is `-1` when the count query is skipped (`count = false`), as documented. It was `1`.
+
 ## [3.0.0] - 2026-05-23
 
 **Renumbering of `0.4.0`** per the new [Spring-major-aligned versioning policy](https://github.com/devslab-kr/.github/blob/main/.github/VERSIONING.md). No API, behaviour, or dependency changes — the major number is bumped from `0.4` to `3.0` to match the Spring Boot major (Spring Boot 3) this maintenance line targets. The published JAR bytes are identical to `0.4.0` apart from the version coordinate in the POM.

@@ -1,5 +1,8 @@
 package kr.devslab.easypaging.reactive.it;
 
+import org.springframework.data.domain.Pageable;
+import kr.devslab.easypaging.r2dbc.R2dbcOffsetPagingSupport;
+import kr.devslab.easypaging.core.PageResponse;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -49,5 +52,15 @@ class ReactiveKeysetTestController {
                 request,
                 e -> Map.of("createdAt", e.getCreatedAt(), "id", e.getId()),
                 codec);
+    }
+
+    @GetMapping("/direction")
+    Mono<String> direction(KeysetRequest request) {
+        return Mono.just(request.direction().name());
+    }
+
+    @GetMapping
+    Mono<PageResponse<TestEvent>> offset(Pageable pageable) {
+        return R2dbcOffsetPagingSupport.paginate(template, TestEvent.class, Criteria.empty(), pageable);
     }
 }

@@ -6,6 +6,22 @@ easy-paging의 모든 주요 변경사항이 여기 기록됩니다. 포맷은 [
 
 ---
 
+## [Unreleased]
+
+### 수정
+
+- `ReactivePagingSupport`: 잘못된 `?sort=` 요청이 PageHelper 페이지를 풀 스레드에 남겨, 그 스레드의 다음 MyBatis 쿼리가 엉뚱하게 페이지네이션되던 문제를 수정. 이제 정렬을 먼저 검증하고, 클라이언트는 500 대신 HTTP 400을 받음.
+- `easy-paging.default-page-size`가 이제 `Pageable` 파라미터에도 적용됨. 이전에는 `?size=`가 없으면 항상 20이었음. `spring.data.web.pageable.default-page-size`나 직접 등록한 customizer로 정한 기본값이 있으면 그 값이 우선.
+- WebFlux: 스타터가 `Pageable`과 `Sort` 파라미터의 리졸버를 등록하며, `easy-paging.default-page-size`, `max-page-size`, `one-indexed-pages`를 따름. 이전에는 앱이 직접 등록해야 했고 이 설정들이 적용되지 않았음. `WebFluxConfigurer`로 직접 등록한 리졸버가 있으면 그것이 우선. `one-indexed-pages`를 켜면 `R2dbcOffsetPagingSupport`와 `ReactivePagingSupport`도 1-based 페이지 번호를 반환.
+- `PageResponseFactory`가 클라이언트가 요청한 값이 아니라 실제로 조회한 크기와 페이지 번호를 받음. 페이지 번호는 그대로 0-based.
+- Keyset 엔드포인트가 알 수 없는 `?direction=` 값에 500을 반환하지 않고 무시함. `?direction=ASC`로 정렬 순서를 바꿀 수 있다던 문서도 바로잡음.
+- 커서가 없거나 잘못된 `?direction=BACKWARD` 요청이 문서대로 매퍼에 `FORWARD`로 전달됨. 이전에는 빈 키로 역방향 쿼리를 골랐음.
+- `R2dbcKeysetSupport`가 키가 빠졌거나 값의 타입이 맞지 않는 커서에 오류를 내지 않고 첫 페이지를 반환. `Instant` 키에 epoch 밀리초를 받아들임.
+- reactive 자동 설정이 WebFlux 애플리케이션에서만 동작함. 이전에는 spring-webflux나 `CursorCodec` 빈이 없는 앱이 시작에 실패했음.
+- count 쿼리를 건너뛰면(`count = false`) 문서대로 `totalPages`가 `-1`. 이전 값은 `1`이었음.
+
+---
+
 ## [3.0.0] — 2026-05-23
 
 **`0.4.0`의 재번호링** — 새 [Spring-major-정렬 버전 정책](https://github.com/devslab-kr/.github/blob/main/.github/VERSIONING.md#한국어)에 따름. API / 동작 / 의존성 변경 전혀 없음 — 메이저 숫자를 `0.4` → `3.0`으로 올려서 이 maintenance 라인의 타겟 Spring Boot 메이저 (Spring Boot 3)와 일치시킴. 발행된 JAR 바이트는 `0.4.0`과 동일 (POM의 버전 좌표만 다름).
