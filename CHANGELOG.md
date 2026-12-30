@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.1.0] - TBD
+
 ### Fixed
 
 - `ReactivePagingSupport`: an invalid `?sort=` left the PageHelper page on the pooled thread, so the next unrelated MyBatis query there was paginated by mistake. The sort is now checked first, and the client gets HTTP 400 instead of 500.
@@ -279,7 +281,8 @@ Four new SB4 demos added in [devslab-examples](https://github.com/devslab-kr/dev
 - Configuration metadata for IDE auto-completion of `easy-paging.*` properties.
 - GitHub Actions workflows for CI and Maven Central release.
 
-[Unreleased]: https://github.com/devslab-kr/easy-paging-spring-boot-starter/compare/v4.0.0...HEAD
+[Unreleased]: https://github.com/devslab-kr/easy-paging-spring-boot-starter/compare/v4.1.0...HEAD
+[4.1.0]: https://github.com/devslab-kr/easy-paging-spring-boot-starter/compare/v4.0.0...v4.1.0
 [4.0.0]: https://github.com/devslab-kr/easy-paging-spring-boot-starter/releases/tag/v4.0.0
 [0.5.0]: https://github.com/devslab-kr/easy-paging-spring-boot-starter/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/devslab-kr/easy-paging-spring-boot-starter/compare/v0.3.0...v0.4.0

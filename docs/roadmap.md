@@ -10,6 +10,7 @@ The canonical version lives at [`ROADMAP.md`](https://github.com/devslab-kr/easy
 
 | Release | Highlights |
 |---|---|
+| **v4.1.0** | Bug fixes for sorting, cursors and page counts. `easy-paging.default-page-size`, `max-page-size` and `one-indexed-pages` now apply to WebFlux `Pageable` parameters, where the size limit was 2000 before. |
 | **v4.0.0** | **Spring-major-aligned versioning policy** — renumbering of `0.5.0`. Library major now matches the Spring Boot major (4.x = SB4, 3.x = SB3). Same code, new coordinates. See [VERSIONING policy](https://github.com/devslab-kr/.github/blob/main/.github/VERSIONING.md). |
 | **v3.0.0** | Spring Boot 3 maintenance line renumbered from `0.4.0`. Same code, new coordinates. SB 3.3–3.5 maintenance continues here for security patches. |
 | **v0.5.0** | **Spring Boot 4 release line.** SB4 / Spring Framework 7 / Jackson 3 baseline. PageHelper 4.0.0 + MyBatis 4.0.1 (SB4-compatible). `spring-boot-starter-aop` → `spring-boot-starter-aspectj`. Starter now auto-registers `PageableHandlerMethodArgumentResolver` + `SortHandlerMethodArgumentResolver` (SB4 dropped the auto-config). |
@@ -22,7 +23,7 @@ See the [Changelog](changelog.md) for the full notes.
 
 ## Next minor — TBD
 
-Shape will be driven by post-4.0.0 user feedback. Candidates likely to land here include items currently under [Considering](#considering--not-committed) — open an issue to vote on what you want next.
+Shape will be driven by post-4.1.0 user feedback. Candidates likely to land here include items currently under [Considering](#considering--not-committed) — open an issue to vote on what you want next.
 
 The `3.x` maintenance branch will continue to receive security patches and dependency bumps for as long as Spring Boot 3.5 itself is supported upstream.
 

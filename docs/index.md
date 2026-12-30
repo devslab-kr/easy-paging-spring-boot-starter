@@ -98,9 +98,9 @@ No `PageHelper.startPage(...)` calls scattered through your codebase, no `Thread
 ```kotlin title="build.gradle.kts"
 dependencies {
     // Spring Boot 4 line (current — main branch):
-    implementation("kr.devslab:easy-paging-spring-boot-starter:4.0.0")
+    implementation("kr.devslab:easy-paging-spring-boot-starter:4.1.0")
     // Optional — native R2DBC + WebFlux helpers:
-    // implementation("kr.devslab:easy-paging-spring-boot-starter-reactive:4.0.0")
+    // implementation("kr.devslab:easy-paging-spring-boot-starter-reactive:4.1.0")
 
     // Spring Boot 3.3–3.5 maintenance line (use this if you're not on SB4 yet):
     // implementation("kr.devslab:easy-paging-spring-boot-starter:3.0.0")

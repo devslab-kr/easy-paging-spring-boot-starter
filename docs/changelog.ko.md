@@ -8,6 +8,10 @@ easy-paging의 모든 주요 변경사항이 여기 기록됩니다. 포맷은 [
 
 ## [Unreleased]
 
+---
+
+## [4.1.0] — TBD
+
 ### 수정
 
 - `ReactivePagingSupport`: 잘못된 `?sort=` 요청이 PageHelper 페이지를 풀 스레드에 남겨, 그 스레드의 다음 MyBatis 쿼리가 엉뚱하게 페이지네이션되던 문제를 수정. 이제 정렬을 먼저 검증하고, 클라이언트는 500 대신 HTTP 400을 받음.

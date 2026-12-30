@@ -8,6 +8,10 @@ For the canonical, machine-readable source see [`CHANGELOG.md`](https://github.c
 
 ## [Unreleased]
 
+---
+
+## [4.1.0] — TBD
+
 ### Fixed
 
 - `ReactivePagingSupport`: an invalid `?sort=` left the PageHelper page on the pooled thread, so the next unrelated MyBatis query there was paginated by mistake. The sort is now checked first, and the client gets HTTP 400 instead of 500.

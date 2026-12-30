@@ -26,7 +26,7 @@ easy-paging은 두 라인을 병행 운영해서, Spring Boot major를 올리지
 
     ```kotlin
     dependencies {
-        implementation("kr.devslab:easy-paging-spring-boot-starter:4.0.0")
+        implementation("kr.devslab:easy-paging-spring-boot-starter:4.1.0")
     }
     ```
 
@@ -34,7 +34,7 @@ easy-paging은 두 라인을 병행 운영해서, Spring Boot major를 올리지
 
     ```groovy
     dependencies {
-        implementation 'kr.devslab:easy-paging-spring-boot-starter:4.0.0'
+        implementation 'kr.devslab:easy-paging-spring-boot-starter:4.1.0'
     }
     ```
 
@@ -44,7 +44,7 @@ easy-paging은 두 라인을 병행 운영해서, Spring Boot major를 올리지
     <dependency>
         <groupId>kr.devslab</groupId>
         <artifactId>easy-paging-spring-boot-starter</artifactId>
-        <version>4.0.0</version>
+        <version>4.1.0</version>
     </dependency>
     ```
 
@@ -69,8 +69,8 @@ easy-paging은 두 라인을 병행 운영해서, Spring Boot major를 올리지
 
 ```kotlin
 dependencies {
-    implementation("kr.devslab:easy-paging-spring-boot-starter:4.0.0")
-    implementation("kr.devslab:easy-paging-spring-boot-starter-reactive:4.0.0")
+    implementation("kr.devslab:easy-paging-spring-boot-starter:4.1.0")
+    implementation("kr.devslab:easy-paging-spring-boot-starter-reactive:4.1.0")
 }
 ```
 
@@ -82,7 +82,7 @@ dependencies {
     SB4 라인 PageHelper가 기대하는 MyBatis 버전이 다른 transitive에 의해 덮이지 않도록 라이브러리가 직접 pin합니다. 다른 MyBatis 라인이 필요하면 exclude 후 직접 선언:
 
     ```kotlin
-    implementation("kr.devslab:easy-paging-spring-boot-starter:4.0.0") {
+    implementation("kr.devslab:easy-paging-spring-boot-starter:4.1.0") {
         exclude(group = "org.mybatis.spring.boot")
     }
     implementation("org.mybatis.spring.boot:mybatis-spring-boot-starter:원하는버전")
