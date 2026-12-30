@@ -79,6 +79,8 @@ public Object list(Pageable pageable) {
 }
 ```
 
+The factory receives the page that was queried: the size after the `maxSize` limits and the page number after out-of-range correction. The page number is always 0-based, also with `easy-paging.one-indexed-pages: true`.
+
 ## Comparison
 
 |                            | Custom type + `from()` (recommended) | `Object` + factory bean |

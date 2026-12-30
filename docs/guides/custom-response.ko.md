@@ -78,6 +78,8 @@ public Object list(Pageable pageable) {
 }
 ```
 
+팩토리는 실제로 조회한 페이지를 받습니다. 크기는 `maxSize` 상한을 적용한 값이고, 페이지 번호는 범위를 벗어났을 때 보정한 값입니다. `easy-paging.one-indexed-pages: true`여도 페이지 번호는 항상 0-based입니다.
+
 ## 비교
 
 |                            | 커스텀 타입 + `from()` (권장) | `Object` + 팩토리 빈 |

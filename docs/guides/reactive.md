@@ -52,6 +52,8 @@ class ReportService {
 
 The mapper and XML are identical to the offset section — `ReactivePagingSupport` only changes how the call is dispatched, not what the query looks like.
 
+An invalid `?sort=` ends the `Mono` with HTTP 400, as on the `@AutoPaginate` path.
+
 ### Custom scheduler
 
 The blocking work runs on `Schedulers.boundedElastic()` by default. If you already have a dedicated database scheduler (e.g. with a sized thread pool matching your connection pool), pass it in:
@@ -116,6 +118,8 @@ class UserController {
 
 The `Pageable`'s sort is honoured — pass `PageRequest.of(0, 20, Sort.by("createdAt").descending())` to control ordering. Pass `Criteria.empty()` if you don't need extra filtering. The same `Criteria` is applied to the count query, so `totalElements` matches what users can actually scroll through.
 
+The starter resolves the `Pageable` parameter with your `easy-paging.default-page-size`, `max-page-size` and `one-indexed-pages` settings. A `PageRequest` that you build in code is used as given.
+
 ### Keyset (cursor) pagination
 
 `R2dbcKeysetSupport.paginate(...)` is the R2DBC equivalent of `KeysetPage.build` on the MyBatis side. Give it the key column metadata + a `KeysetRequest`, and it builds the lexicographic `WHERE` clause, applies the right `ORDER BY` (flipped for backward scans), runs the `size + 1` query, and assembles a `KeysetPage`.
@@ -163,11 +167,13 @@ The cursor token carries the scan direction internally, so on the client side `?
 
 ### Built-in type support
 
-`R2dbcKeysetSupport` knows how to coerce cursor values to: `String`, primitive wrappers (`Long`, `Integer`, `Double`, etc.), `Instant`, `LocalDateTime`, `OffsetDateTime`, `LocalDate`, `UUID`. For other types, build the keyset `Criteria` manually and skip the helper.
+`R2dbcKeysetSupport` knows how to coerce cursor values to: `String`, primitive wrappers (`Long`, `Integer`, `Double`, etc.), `Instant`, `LocalDateTime`, `OffsetDateTime`, `LocalDate`, `UUID`. For other types, build the keyset `Criteria` manually and skip the helper. Key columns must be `NOT NULL`.
+
+A cursor that does not fit the key columns, for example a token from before you changed the sort keys, returns the first page and logs a warning.
 
 ### WebFlux argument resolver
 
-`KeysetRequest` parameters are resolved automatically on WebFlux controllers — same query parameters as the servlet side (`?cursor=...&size=...&direction=...`). No manual wiring needed; the starter's auto-configuration registers `ReactiveKeysetRequestArgumentResolver` whenever WebFlux is on the classpath.
+`KeysetRequest` parameters are resolved automatically on WebFlux controllers — same query parameters as the servlet side (`?cursor=...&size=...&direction=...`). No manual wiring needed; the starter's auto-configuration registers `ReactiveKeysetRequestArgumentResolver` in every WebFlux application. A Spring MVC application that uses this artifact only for R2DBC does not get it.
 
 ### Cursor signing (production)
 

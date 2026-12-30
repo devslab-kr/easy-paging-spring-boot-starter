@@ -28,6 +28,18 @@ public record Cursor(Map<String, Object> keys, Direction direction) {
                 default -> throw new IllegalArgumentException("Unknown cursor direction: " + raw);
             };
         }
+
+        /** Like {@link #parse}, but returns {@code fallback} for blank or unknown input. */
+        public static Direction parseOrDefault(String raw, Direction fallback) {
+            if (raw == null || raw.isBlank()) {
+                return fallback;
+            }
+            try {
+                return parse(raw);
+            } catch (IllegalArgumentException unknown) {
+                return fallback;
+            }
+        }
     }
 
     public Cursor {

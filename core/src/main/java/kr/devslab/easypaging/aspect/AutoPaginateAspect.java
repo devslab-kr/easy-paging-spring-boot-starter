@@ -1,5 +1,6 @@
 package kr.devslab.easypaging.aspect;
 
+import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import java.util.Arrays;
 import java.util.List;
@@ -180,10 +181,26 @@ public class AutoPaginateAspect {
         if (responseFactory != null) {
             return responseFactory.create(
                     envelope.content(),
-                    pageable,
+                    effectivePageable(list, pageable),
                     envelope.totalElements(),
                     envelope.totalPages());
         }
         return envelope;
+    }
+
+    /**
+     * The page that was really queried: size after clamping, page number after
+     * PageHelper's out-of-range correction. The request's own {@code Pageable}
+     * is kept when it already says that, or when PageHelper did not run.
+     */
+    private static Pageable effectivePageable(List<?> list, Pageable requested) {
+        if (!(list instanceof Page<?> page) || page.getPageSize() <= 0) {
+            return requested;
+        }
+        int pageNumber = Math.max(0, page.getPageNum() - 1);
+        if (pageNumber == requested.getPageNumber() && page.getPageSize() == requested.getPageSize()) {
+            return requested;
+        }
+        return PageRequest.of(pageNumber, page.getPageSize(), requested.getSort());
     }
 }
