@@ -95,6 +95,9 @@ dependencies {
     // out of spring-boot-test-autoconfigure into a dedicated webmvc-test
     // starter. Must be declared explicitly now.
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+    // Present in every app that also uses a Spring Data module. Its Pageable
+    // customizer runs against our resolver, so the tests need it on the classpath.
+    testImplementation("org.springframework.boot:spring-boot-data-commons")
     // mybatis-spring-boot-starter is inherited via the main `api` declaration,
     // so tests automatically run against whatever consumers get.
     testImplementation("io.projectreactor:reactor-core")

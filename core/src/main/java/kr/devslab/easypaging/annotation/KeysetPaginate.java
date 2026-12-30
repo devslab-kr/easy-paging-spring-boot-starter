@@ -46,10 +46,10 @@ public @interface KeysetPaginate {
     String[] keys();
 
     /**
-     * Default sort direction applied to all keys. Per-key directions are not
-     * supported by this annotation; declare a stable composite direction
-     * (e.g. all {@code DESC}) or build the {@code ORDER BY} manually in the
-     * mapper.
+     * Documents the sort direction of the keys. The starter does not read it:
+     * the {@code ORDER BY} in your mapper (or the {@code KeyColumn} list on
+     * R2DBC) decides the order. Not related to the {@code ?direction=} query
+     * parameter, which is the scan direction ({@code FORWARD} or {@code BACKWARD}).
      */
     String direction() default "DESC";
 

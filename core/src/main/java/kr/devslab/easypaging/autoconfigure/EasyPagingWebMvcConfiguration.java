@@ -11,6 +11,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
 import org.springframework.data.web.SortHandlerMethodArgumentResolver;
 import org.springframework.data.web.config.PageableHandlerMethodArgumentResolverCustomizer;
@@ -44,6 +46,9 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @ConditionalOnProperty(prefix = "easy-paging", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class EasyPagingWebMvcConfiguration {
 
+    /** The fallback of Spring Data Web, and of Boot's customizer when nothing is configured. */
+    private static final Pageable SPRING_DEFAULT_FALLBACK = PageRequest.of(0, 20);
+
     @Bean
     public WebMvcConfigurer easyPagingWebMvcConfigurer(
             CursorCodec codec,
@@ -67,10 +72,26 @@ public class EasyPagingWebMvcConfiguration {
                 PageableHandlerMethodArgumentResolver pageableResolver =
                         new PageableHandlerMethodArgumentResolver(sortResolver);
                 pageableCustomizers.orderedStream().forEach(c -> c.customize(pageableResolver));
+                applyDefaultPageSize(pageableResolver, properties);
                 resolvers.add(pageableResolver);
 
                 resolvers.add(new KeysetRequestArgumentResolver(codec, properties));
             }
         };
+    }
+
+    /**
+     * Runs after the customizers: when Spring Boot's Data Web module is present,
+     * its customizer writes every {@code spring.data.web.pageable.*} value,
+     * defaults included, over whatever was set before it.
+     */
+    private static void applyDefaultPageSize(PageableHandlerMethodArgumentResolver resolver,
+                                             EasyPagingProperties properties) {
+        // A fallback chosen by the application (its own customizer, or
+        // spring.data.web.pageable.default-page-size) stays in charge.
+        int defaultSize = Math.min(properties.getDefaultPageSize(), properties.getMaxPageSize());
+        if (defaultSize > 0 && resolver.isFallbackPageable(SPRING_DEFAULT_FALLBACK)) {
+            resolver.setFallbackPageable(PageRequest.of(0, defaultSize));
+        }
     }
 }

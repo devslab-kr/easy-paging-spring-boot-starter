@@ -38,7 +38,9 @@ easy-paging:
 | **기본값** | `20` |
 | **효과** | 요청이 `?size=`를 생략했을 때 fallback 페이지 크기 |
 
-Spring MVC의 `PageableHandlerMethodArgumentResolver`도 자체 기본값(20)이 있음. 이 속성은 해결된 `Pageable`이 양수가 아닌 `pageSize`를 보고할 때 aspect가 참조.
+Spring MVC와 WebFlux 컨트롤러의 `Pageable` 파라미터, 그리고 `Pageable` 인자가 없는 `@AutoPaginate` 메서드에 적용됨. `maxSize`와 `max-page-size` 상한은 그대로 적용.
+
+Spring MVC에서는 다른 곳에서 직접 정한 기본값이 우선함: `spring.data.web.pageable.default-page-size`(Spring Boot의 Data Web 지원이 있을 때), 직접 등록한 `PageableHandlerMethodArgumentResolverCustomizer`, 파라미터의 `@PageableDefault`. `one-indexed-pages: true`이면 Spring Boot가 `spring.data.web.pageable.*` 설정을 적용하지 않으므로 `easy-paging.default-page-size`로 정할 것. Keyset 엔드포인트는 `@KeysetPaginate(defaultSize = …)`를 사용.
 
 ### `easy-paging.max-page-size`
 
@@ -49,6 +51,8 @@ Spring MVC의 `PageableHandlerMethodArgumentResolver`도 자체 기본값(20)이
 | **효과** | 페이지 크기의 절대 상한 (어노테이션별 `maxSize`와 무관) |
 
 방어의 한 겹 더로 사용. 컨트롤러가 `@AutoPaginate(maxSize = 10000)`를 선언해도, 실제 페이지 크기는 `min(annotation.maxSize, easy-paging.max-page-size)`로 클램핑됨.
+
+WebFlux에서는 스타터의 `Pageable` 리졸버가 `?size=`에 이 상한을 적용함. `R2dbcOffsetPagingSupport.paginate(...)`는 받은 `Pageable`을 그대로 쓰므로, 직접 만든 `PageRequest`에는 상한이 적용되지 않음.
 
 전체 애플리케이션의 DoS 방어를 강화하려면 더 낮게 설정.
 
@@ -77,6 +81,9 @@ Spring MVC의 `PageableHandlerMethodArgumentResolver`도 자체 기본값(20)이
 - 클라이언트가 첫 페이지에 `?page=1`을 보내고, 응답에도 `"page": 1`로 표시됨.
 - Spring의 `PageableHandlerMethodArgumentResolver`가 `setOneIndexedParameters(true)`로 설정되어, 들어오는 1-based 값이 내부에선 0-based `Pageable`로 변환됨.
 - Aspect가 응답의 `page` 필드를 `+1` 시프트하여 직렬화.
+- reactive 스타터를 쓰는 WebFlux에서는 `Pageable` 리졸버가 같은 변환을 하고, `R2dbcOffsetPagingSupport`와 `ReactivePagingSupport`가 응답의 `page` 필드를 시프트함. 이때는 `withOneIndexedPages()`를 직접 호출하지 말 것.
+- Spring MVC에서 `ReactivePagingSupport`를 쓰면 페이지 번호가 시프트되지 않음. `Mono`에 `.map(PageResponse::withOneIndexedPages)`를 추가할 것.
+- `PageResponseFactory`는 이 설정과 관계없이 0-based `Pageable`을 받음. 봉투가 1-based라면 팩토리에서 1을 더할 것.
 - 다른 메타데이터 (`totalPages`, `first`, `last`) 는 변화 없음.
 - Keyset (커서) 엔드포인트는 영향 없음 — 커서는 페이지 번호를 사용하지 않음.
 
@@ -90,7 +97,7 @@ API 계약이나 프론트엔드 컨벤션이 사람-친화 1-based 번호인 �
 | **기본값** | `""` (빈 값) |
 | **효과** | Keyset 커서를 위한 HMAC-SHA256 서명 키 |
 
-비어있지 않으면, 모든 커서가 서명되고 위조 시도는 HTTP 400으로 거부됨. 비어있으면 커서는 Base64 인코딩되지만 인증되지 않음 — 악의적 클라이언트가 봐서는 안 되는 행을 노리는 커서를 만들 수 있음.
+비어있지 않으면, 모든 커서가 서명되고, 위조된 커서는 무시되어 첫 페이지로 응답함. 비어있으면 커서는 Base64 인코딩되지만 인증되지 않음 — 악의적 클라이언트가 봐서는 안 되는 행을 노리는 커서를 만들 수 있음.
 
 **운영 환경 셋업**: 32바이트 이상의 랜덤 시크릿 생성, 환경변수로 저장, 절대 git에 커밋 금지:
 
@@ -112,7 +119,7 @@ easy-paging:
 | **기본값** | `2048` |
 | **효과** | 디코딩된 커서 페이로드의 최대 크기 (바이트) |
 
-이보다 큰 커서는 HTTP 400으로 거부됨. 공격자가 거대한 커서 토큰을 제출하는 메모리 증폭 공격을 방지. 커서 키가 정말 크게 필요한 경우(드묾)에만 상향 조정.
+이보다 큰 커서는 무시되고 첫 페이지로 응답함. 공격자가 거대한 커서 토큰을 제출하는 메모리 증폭 공격을 방지. 커서 키가 정말 크게 필요한 경우(드묾)에만 상향 조정.
 
 ## IDE 자동완성
 
