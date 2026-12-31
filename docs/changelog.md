@@ -10,7 +10,7 @@ For the canonical, machine-readable source see [`CHANGELOG.md`](https://github.c
 
 ---
 
-## [4.1.0] — TBD
+## [4.1.0] — 2026-12-31
 
 ### Fixed
 
