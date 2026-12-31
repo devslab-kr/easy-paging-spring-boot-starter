@@ -69,7 +69,7 @@ easy-paging의 모든 주요 변경사항이 여기 기록됩니다. 포맷은 [
 - 테스트가 `@AutoConfigureMockMvc` 또는 `@AutoConfigureWebTestClient`를 쓰면, 해당 import들이 전용 `spring-boot-starter-{webmvc,webflux}-test` 모듈로 이동됨.
 - Testcontainers를 쓰는 테스트는, 2.x에서 모듈 아티팩트 이름이 변경됐고 (`postgresql` → `testcontainers-postgresql`, 등) `*Container` 클래스들이 모듈별 전용 패키지로 이동됨.
 
-Spring Boot 3.3–3.5에 머무는 중? [`3.x` maintenance 브랜치](https://github.com/devslab-kr/easy-paging-spring-boot-starter/tree/3.x) 사용 (`3.0.0`).
+Spring Boot 3.3–3.5에 머무는 중? [`3.x` maintenance 브랜치](https://github.com/devslab-kr/easy-paging-spring-boot-starter/tree/3.x) 사용 (`3.1.0`).
 
 ---
 

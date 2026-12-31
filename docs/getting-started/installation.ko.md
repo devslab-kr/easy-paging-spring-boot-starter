@@ -105,11 +105,11 @@ easy-paging:
 
 ## Spring Boot 3.3–3.5 사용 중이라면?
 
-`3.x` maintenance 라인은 SB4 분기 시점의 동일한 코드를 SB3 BOM 기준으로 유지하면서 보안 패치를 계속 받습니다. `3.0.0` 사용:
+`3.x` maintenance 라인은 SB3 BOM을 기준으로 유지하며, 백포트된 버그 수정과 보안 패치를 계속 받습니다. `3.1.0` 사용:
 
 ```kotlin
 dependencies {
-    implementation("kr.devslab:easy-paging-spring-boot-starter:3.0.0")
+    implementation("kr.devslab:easy-paging-spring-boot-starter:3.1.0")
 }
 ```
 
