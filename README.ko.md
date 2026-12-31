@@ -148,9 +148,9 @@ public Map<String, Object> list(
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation("kr.devslab:easy-paging-spring-boot-starter:4.0.0")
+    implementation("kr.devslab:easy-paging-spring-boot-starter:4.1.0")
     // 옵션 — 네이티브 R2DBC + WebFlux 헬퍼가 필요한 경우만:
-    // implementation("kr.devslab:easy-paging-spring-boot-starter-reactive:4.0.0")
+    // implementation("kr.devslab:easy-paging-spring-boot-starter-reactive:4.1.0")
 }
 ```
 

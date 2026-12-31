@@ -98,9 +98,9 @@ Aspect가 PageHelper의 스레드별 상태를 설정하고, 정렬 파라미터
 ```kotlin title="build.gradle.kts"
 dependencies {
     // Spring Boot 4 라인 (현재 — main 브랜치):
-    implementation("kr.devslab:easy-paging-spring-boot-starter:4.0.0")
+    implementation("kr.devslab:easy-paging-spring-boot-starter:4.1.0")
     // 옵션 — 네이티브 R2DBC + WebFlux 헬퍼:
-    // implementation("kr.devslab:easy-paging-spring-boot-starter-reactive:4.0.0")
+    // implementation("kr.devslab:easy-paging-spring-boot-starter-reactive:4.1.0")
 
     // Spring Boot 3.3–3.5 maintenance 라인 (SB4 아직 못 갔다면 이쪽):
     // implementation("kr.devslab:easy-paging-spring-boot-starter:3.0.0")

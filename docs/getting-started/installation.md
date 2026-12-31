@@ -26,7 +26,7 @@ The rest of this page covers the **`4.x` / Spring Boot 4** line — the recommen
 
     ```kotlin
     dependencies {
-        implementation("kr.devslab:easy-paging-spring-boot-starter:4.0.0")
+        implementation("kr.devslab:easy-paging-spring-boot-starter:4.1.0")
     }
     ```
 
@@ -34,7 +34,7 @@ The rest of this page covers the **`4.x` / Spring Boot 4** line — the recommen
 
     ```groovy
     dependencies {
-        implementation 'kr.devslab:easy-paging-spring-boot-starter:4.0.0'
+        implementation 'kr.devslab:easy-paging-spring-boot-starter:4.1.0'
     }
     ```
 
@@ -44,7 +44,7 @@ The rest of this page covers the **`4.x` / Spring Boot 4** line — the recommen
     <dependency>
         <groupId>kr.devslab</groupId>
         <artifactId>easy-paging-spring-boot-starter</artifactId>
-        <version>4.0.0</version>
+        <version>4.1.0</version>
     </dependency>
     ```
 
@@ -69,8 +69,8 @@ If your app uses Spring Data R2DBC + WebFlux instead of (or alongside) MyBatis, 
 
 ```kotlin
 dependencies {
-    implementation("kr.devslab:easy-paging-spring-boot-starter:4.0.0")
-    implementation("kr.devslab:easy-paging-spring-boot-starter-reactive:4.0.0")
+    implementation("kr.devslab:easy-paging-spring-boot-starter:4.1.0")
+    implementation("kr.devslab:easy-paging-spring-boot-starter-reactive:4.1.0")
 }
 ```
 
@@ -82,7 +82,7 @@ See the [Reactive guide](../guides/reactive.md#native-r2dbc--webflux) for the fu
     The MyBatis Spring Boot Starter version is pinned by this library so that any other transitive doesn't override the SB4-line version that PageHelper expects. If you need a different MyBatis line, exclude it and declare your own:
 
     ```kotlin
-    implementation("kr.devslab:easy-paging-spring-boot-starter:4.0.0") {
+    implementation("kr.devslab:easy-paging-spring-boot-starter:4.1.0") {
         exclude(group = "org.mybatis.spring.boot")
     }
     implementation("org.mybatis.spring.boot:mybatis-spring-boot-starter:your.version")
