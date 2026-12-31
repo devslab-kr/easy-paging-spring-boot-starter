@@ -10,6 +10,7 @@ easy-paging의 향후 계획을 정리한 살아있는 문서입니다. 항목�
 
 | 릴리스 | 주요 변경 |
 |---|---|
+| **v3.1.0** | 4.1.0의 정렬, 커서, 페이지 수 버그 수정을 백포트. `easy-paging.default-page-size`, `max-page-size`, `one-indexed-pages`가 이제 WebFlux `Pageable` 파라미터에도 적용됨. |
 | **v3.0.0** | **Spring-major-정렬 버전 정책** — `0.4.0`의 재번호링. 이 SB3 maintenance 라인은 이제 `3.x.y`, SB4 active 라인은 `4.x.y`. 코드 동일, 좌표만 새로. [VERSIONING 정책](https://github.com/devslab-kr/.github/blob/main/.github/VERSIONING.md#한국어) 참조. |
 | **v0.4.0** | 새 옵션 아티팩트 `easy-paging-spring-boot-starter-reactive`로 네이티브 R2DBC + WebFlux 지원. Gradle 빌드 멀티-모듈 구조로 마이그레이션. Testcontainers dialect-compat 테스트 레이어 (PostgreSQL + MySQL). |
 | **v0.3.0** | Keyset 역방향 (`prevCursor` 활성화). Spring Boot 베이스라인 3.3.5 → 3.5.3. PageHelper 2.1.1 + transitive MyBatis starter `api`로 승격. |

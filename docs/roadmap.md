@@ -10,6 +10,7 @@ The canonical version lives at [`ROADMAP.md`](https://github.com/devslab-kr/easy
 
 | Release | Highlights |
 |---|---|
+| **v3.1.0** | Bug fixes for sorting, cursors and page counts, backported from 4.1.0. `easy-paging.default-page-size`, `max-page-size` and `one-indexed-pages` now apply to WebFlux `Pageable` parameters. |
 | **v3.0.0** | **Spring-major-aligned versioning policy** — renumbering of `0.4.0`. This SB3 maintenance line now ships on `3.x.y`; the SB4 active line is on `4.x.y`. Same code, new coordinates. See [VERSIONING policy](https://github.com/devslab-kr/.github/blob/main/.github/VERSIONING.md). |
 | **v0.4.0** | Native R2DBC + WebFlux support via the new optional `easy-paging-spring-boot-starter-reactive` artifact. Gradle build migrated to multi-module structure. Testcontainers dialect-compat test layer (PostgreSQL + MySQL). |
 | **v0.3.0** | Keyset reverse direction (`prevCursor` activated). Spring Boot baseline 3.3.5 → 3.5.3. PageHelper 2.1.1 + transitive MyBatis starter promoted to `api`. |

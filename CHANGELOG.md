@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-31
+
 ### Fixed
 
 - `ReactivePagingSupport`: an invalid `?sort=` left the PageHelper page on the pooled thread, so the next unrelated MyBatis query there was paginated by mistake. The sort is now checked first, and the client gets HTTP 400 instead of 500.
@@ -18,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `R2dbcKeysetSupport` returns the first page for a cursor that lacks a key or has a value of the wrong type, instead of failing. It accepts epoch milliseconds for `Instant` keys.
 - The reactive auto-configuration only runs in WebFlux applications. An app without spring-webflux, or without a `CursorCodec` bean, failed to start.
 - `totalPages` is `-1` when the count query is skipped (`count = false`), as documented. It was `1`.
+
+### Changed
+
+- Spring Boot BOM 3.5.14 → 3.5.16.
 
 ## [3.0.0] - 2026-05-23
 
@@ -246,7 +252,8 @@ No other changes. Same Spring Boot 3 baseline (3.3-3.5), same MyBatis 3.0.4 / Pa
 - Configuration metadata for IDE auto-completion of `easy-paging.*` properties.
 - GitHub Actions workflows for CI and Maven Central release.
 
-[Unreleased]: https://github.com/devslab-kr/easy-paging-spring-boot-starter/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/devslab-kr/easy-paging-spring-boot-starter/compare/v3.1.0...3.x
+[3.1.0]: https://github.com/devslab-kr/easy-paging-spring-boot-starter/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/devslab-kr/easy-paging-spring-boot-starter/releases/tag/v3.0.0
 [0.4.0]: https://github.com/devslab-kr/easy-paging-spring-boot-starter/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/devslab-kr/easy-paging-spring-boot-starter/compare/v0.2.0...v0.3.0

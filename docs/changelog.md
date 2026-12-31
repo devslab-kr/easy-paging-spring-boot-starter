@@ -8,6 +8,10 @@ For the canonical, machine-readable source see [`CHANGELOG.md`](https://github.c
 
 ## [Unreleased]
 
+---
+
+## [3.1.0] — 2026-12-31
+
 ### Fixed
 
 - `ReactivePagingSupport`: an invalid `?sort=` left the PageHelper page on the pooled thread, so the next unrelated MyBatis query there was paginated by mistake. The sort is now checked first, and the client gets HTTP 400 instead of 500.
@@ -19,6 +23,10 @@ For the canonical, machine-readable source see [`CHANGELOG.md`](https://github.c
 - `R2dbcKeysetSupport` returns the first page for a cursor that lacks a key or has a value of the wrong type, instead of failing. It accepts epoch milliseconds for `Instant` keys.
 - The reactive auto-configuration only runs in WebFlux applications. An app without spring-webflux, or without a `CursorCodec` bean, failed to start.
 - `totalPages` is `-1` when the count query is skipped (`count = false`), as documented. It was `1`.
+
+### Changed
+
+- Spring Boot BOM 3.5.14 → 3.5.16.
 
 ---
 
