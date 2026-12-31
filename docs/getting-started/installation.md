@@ -105,11 +105,11 @@ Continue to the [Tutorial](tutorial.md) for a 5-minute walkthrough of a paginate
 
 ## Staying on Spring Boot 3.3–3.5?
 
-The `3.x` maintenance line is the same code at the time of the SB4 split, kept on the SB3 BOM and receiving security patches. Use `3.0.0`:
+The `3.x` maintenance line stays on the SB3 BOM and receives backported bug fixes and security patches. Use `3.1.0`:
 
 ```kotlin
 dependencies {
-    implementation("kr.devslab:easy-paging-spring-boot-starter:3.0.0")
+    implementation("kr.devslab:easy-paging-spring-boot-starter:3.1.0")
 }
 ```
 

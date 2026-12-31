@@ -11,6 +11,7 @@ easy-paging의 향후 계획을 정리한 살아있는 문서입니다. 항목�
 | 릴리스 | 주요 변경 |
 |---|---|
 | **v4.1.0** | 정렬, 커서, 페이지 수 버그 수정. `easy-paging.default-page-size`, `max-page-size`, `one-indexed-pages`가 이제 WebFlux의 `Pageable` 파라미터에도 적용됨(이전 크기 상한은 2000). |
+| **v3.1.0** | 4.1.0의 버그 수정을 담은 Spring Boot 3 maintenance 릴리스. |
 | **v4.0.0** | **Spring-major-정렬 버전 정책** — `0.5.0`의 재번호링. 라이브러리 메이저가 이제 Spring Boot 메이저와 일치 (4.x = SB4, 3.x = SB3). 코드 동일, 좌표만 새로. [VERSIONING 정책](https://github.com/devslab-kr/.github/blob/main/.github/VERSIONING.md#한국어) 참조. |
 | **v3.0.0** | Spring Boot 3 maintenance 라인을 `0.4.0`에서 재번호링. 코드 동일, 좌표만 새로. SB 3.3–3.5 maintenance가 여기서 계속, 보안 패치 제공. |
 | **v0.5.0** | **Spring Boot 4 릴리즈 라인.** SB4 / Spring Framework 7 / Jackson 3 베이스라인. PageHelper 4.0.0 + MyBatis 4.0.1 (SB4 호환). `spring-boot-starter-aop` → `spring-boot-starter-aspectj`. 스타터가 이제 `PageableHandlerMethodArgumentResolver` + `SortHandlerMethodArgumentResolver`를 자동 등록 (SB4가 auto-config 제거). |

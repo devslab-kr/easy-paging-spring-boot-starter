@@ -103,7 +103,7 @@ dependencies {
     // implementation("kr.devslab:easy-paging-spring-boot-starter-reactive:4.1.0")
 
     // Spring Boot 3.3–3.5 maintenance line (use this if you're not on SB4 yet):
-    // implementation("kr.devslab:easy-paging-spring-boot-starter:3.0.0")
+    // implementation("kr.devslab:easy-paging-spring-boot-starter:3.1.0")
 }
 ```
 

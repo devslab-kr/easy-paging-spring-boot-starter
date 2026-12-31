@@ -88,7 +88,7 @@ dependencies {
 }
 ```
 
-(The optional reactive line is also published on the SB3 maintenance line at `3.0.0` — see [Installation](../getting-started/installation.md#choose-your-release-line) for the picker.)
+(The optional reactive line is also published on the SB3 maintenance line at `3.1.0` — see [Installation](../getting-started/installation.md#choose-your-release-line) for the picker.)
 
 You bring (same as a stock Spring Data R2DBC project): an R2DBC driver, `spring-boot-starter-webflux`, `spring-boot-starter-data-r2dbc`.
 

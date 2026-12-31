@@ -69,7 +69,7 @@ Coming from `0.4.x`:
 - If your tests use `@AutoConfigureMockMvc` or `@AutoConfigureWebTestClient`, the imports moved to dedicated `spring-boot-starter-{webmvc,webflux}-test` modules.
 - If your tests use Testcontainers, 2.x renamed module artifacts (`postgresql` → `testcontainers-postgresql`, etc.) and moved `*Container` classes into dedicated per-module packages.
 
-Staying on Spring Boot 3.3–3.5? Use the [`3.x` maintenance branch](https://github.com/devslab-kr/easy-paging-spring-boot-starter/tree/3.x) (`3.0.0`).
+Staying on Spring Boot 3.3–3.5? Use the [`3.x` maintenance branch](https://github.com/devslab-kr/easy-paging-spring-boot-starter/tree/3.x) (`3.1.0`).
 
 ---
 
